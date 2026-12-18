@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "미리보기 서버 켜기 (http://localhost:8765)", "type": "shell", "command": "python3 -m http.server 8765 --directory src", "isBackground": true, "problemMatcher": []},
+    {"label": "배포용 HTML 만들기", "type": "shell", "command": "python3 tools/build_dist.py", "problemMatcher": []}
+  ]
+}
