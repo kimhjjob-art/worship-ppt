@@ -216,7 +216,9 @@ details.set summary{cursor:pointer;font-family:Jua,sans-serif;font-size:20px;min
 .lib h3 small{font-family:"Gowun Dodum",sans-serif;font-size:14px;color:var(--mute);margin-left:8px}
 .libbar{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
 .libbar input,.libbar select{flex:1 1 200px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);min-height:46px}
-.libbar select{flex:0 0 auto}
+.sortbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.sortbar .hint{margin:0 4px 0 0}
+.sortbar .btn[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#16233a;font-weight:700}
 .lrow{background:var(--bg);border-radius:14px;padding:6px 8px 8px 12px;margin-top:8px}
 .lrow .sh{gap:6px 10px}
 .lt{flex:1 1 150px;font-family:Jua,sans-serif;font-weight:400;font-size:18px}
@@ -246,7 +248,8 @@ details.set summary{cursor:pointer;font-family:Jua,sans-serif;font-size:20px;min
   <div class="card">
     <h3>곡 목록<small id="libCount"></small></h3>
     <p class="hint">▾를 누르면 가사·링크를 고칠 수 있어요. ‘이번 주에 넣기’를 누르면 PPT 탭의 빈 곡 칸에 가사까지 들어가요.</p>
-    <div class="libbar"><input type="search" id="libQ" placeholder="제목이나 가사 한 구절로 찾기" aria-label="곡 찾기"><select id="libSort" aria-label="정렬"><option value="recent">최근 부른 순</option><option value="count">많이 부른 순</option><option value="name">가나다 순</option></select></div>
+    <div class="libbar"><input type="search" id="libQ" placeholder="제목이나 가사 한 구절로 찾기" aria-label="곡 찾기"></div>
+    <div class="sortbar" role="group" aria-label="곡 목록 정렬"><span class="hint">정렬</span><button type="button" class="btn sm" data-sort="recent">최근 사용순</button><button type="button" class="btn sm" data-sort="name">가나다순</button><button type="button" class="btn sm" data-sort="count">많이 부른 순</button></div>
     <div class="opts"><button class="btn add" type="button" data-la="new">+ 새 곡</button><label class="fbtn" style="margin-top:10px"><input type="file" id="libFiles" accept=".txt,text/plain" multiple>가사 텍스트 파일로 곡 넣기</label></div>
     <div id="libList"></div>
   </div>
@@ -1098,13 +1101,15 @@ async function exportLib(){
   const name=`찬양기록_${ymd(new Date()).replace(/-/g,'')}.json`;
   if(await saveFile(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name))msg(`${name}으로 백업했어요. 다른 컴퓨터에서 ‘기록 가져오기’로 넣으면 돼요.`);
 }
-let libQ='',libSort='recent',libArm='';const libOpen=new Set();
+let libQ='',libSort=['recent','name','count'].includes(localStorage.getItem('worship-lib-sort'))?localStorage.getItem('worship-lib-sort'):'recent',libArm='';const libOpen=new Set();
 function renderLib(){
   const inWeek=new Set(weekSongs().map(x=>nzT(x.title))),q=nzT(libQ);
   let L=Object.entries(LIB.songs).map(([k,x])=>({k,x,s:STATS[k]||{n:0,dates:[]}}));const total=L.length;
   if(q)L=L.filter(o=>nzT(o.x.title).includes(q)||nzT(o.x.lyrics).includes(q));
   const last=o=>o.s.dates[o.s.dates.length-1]||'',byName=(a,b)=>(a.x.title||'').localeCompare(b.x.title||'','ko');
-  L.sort(libSort==='count'?(a,b)=>b.s.n-a.s.n||last(b).localeCompare(last(a)):libSort==='name'?byName:(a,b)=>last(b).localeCompare(last(a))||byName(a,b));
+  const used=o=>inWeek.has(o.k)?'9999':last(o);
+  L.sort(libSort==='count'?(a,b)=>b.s.n-a.s.n||last(b).localeCompare(last(a)):libSort==='name'?byName:(a,b)=>used(b).localeCompare(used(a))||byName(a,b));
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===libSort)));
   $('libCount').textContent=total?`${total}곡`:'';
   $('libList').innerHTML=L.length?L.map(({k,x,s})=>`<div class="lrow${libOpen.has(k)?' open':''}" data-k="${esc(k)}">
     <div class="sh"><b class="lt">${esc(x.title||'(제목 없음)')}</b>
@@ -1153,7 +1158,6 @@ $('songWrap').addEventListener('input',e=>{
 });
 $('songWrap').addEventListener('change',async e=>{
   const t=e.target;
-  if(t.id==='libSort'){libSort=t.value;renderLib();return}
   if(t.dataset.lf==='title'){
     const row=t.closest('.lrow'),k=row.dataset.k,v=t.value.trim(),k2=nzT(v);
     if(k2&&k2!==k){if(LIB.songs[k2]){msg('같은 제목의 곡이 이미 있어요. 다른 제목을 적어 주세요.');return}
@@ -1262,6 +1266,7 @@ function renderSync(){
     <label class="f">내 이름<input data-sy="by" value="${esc(SY.by||'')}" placeholder="예: 김혁주 (누가 고쳤는지 남아요)"></label></div>`;
 }
 $('songWrap').addEventListener('click',e=>{const b=e.target.closest('[data-sy=now]');if(b)syncNow()});
+$('songWrap').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;libSort=b.dataset.sort;try{localStorage.setItem('worship-lib-sort',libSort)}catch(err){}renderLib()});
 $('songWrap').addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sy;if(k!=='code'&&k!=='by')return;SY[k]=t.value.trim();saveSY();if(k==='code'){LIB.synced=LIB.synced&&!!SY.code;syncNow()}});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-syncLast>30000)syncNow()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!syncing&&Date.now()-syncLast>120000)syncNow()},30000);
