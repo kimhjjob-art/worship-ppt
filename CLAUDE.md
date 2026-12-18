@@ -46,6 +46,26 @@
 8. **찬양 텍스트 파일** — 곡 칸에 .txt를 끌어다 놓거나 고르면 `loadFiles()`→`applySong()`→`parseSong()`. UTF-8/EUC-KR 자동 판별, 파일 이름이 곡 제목(앞 번호 제거), URL 줄은 링크
 9. **저장** — `$('make')` 클릭 → claude.ai 안에서는 `claude.use('downloads')`, 그 밖(로컬·배포용)에서는 `<a download>`
 
+## 웹 앱(PWA) · 찬양 기록 공유 (2026-12-19~)
+
+- **주소**: https://kimhjjob-art.github.io/worship-ppt/ (저장소 github.com/kimhjjob-art/worship-ppt, 공개)
+  - `gh-pages` 브랜치 = `src/` 폴더. 고친 뒤 커밋하고 `sh tools/deploy.sh`로 다시 올림
+  - 영상 4개 포함
+- **설치형 앱**
+  - `src/manifest.json`, `src/sw.js`(오프라인 저장)
+  - 그림·음원을 바꾸면 `sw.js`의 `VER`를 올릴 것. 화면(index.html)은 인터넷이 되면 항상 새로 받음
+  - 서비스 워커는 https·localhost에서만 켜짐. 배포용 단일 HTML(`WORSHIP_ASSETS`)에서는 꺼짐
+- **찬양 기록 공유**: 구글 시트 + Apps Script 웹 앱(`apps-script/Code.gs`, 설치 순서 `apps-script/설치방법.md`)
+  - 페이지의 `SYNC_URL` 상수 = 웹 앱 주소(…/exec). 각 브라우저는 `localStorage['worship-sync']`에 `{code, by}`(교회 코드·이름)를 저장
+  - 공유되는 것은 `LIB`(곡 가사·링크, 주차 기록)뿐. PPT 탭 입력(`S`)은 각자 브라우저에만 남음
+  - 동기화 규칙
+    - 곡·주차마다 마지막으로 맞춘 내용의 지문을 `LIB.sh`에 기억해 두고, 달라진 항목에만 `at`(수정 시각)을 찍음
+    - 시트와 비교해 `at`이 더 나중인 쪽이 남음. 지운 항목은 `LIB.tomb` → 시트에 `del` 표시로 남김
+    - `saveLib()`가 1.5초 뒤 `syncNow()`를 예약함. 탭으로 돌아올 때나 2분마다도 맞춤
+  - 계정 이전
+    - 시트 사본을 만들고 다시 배포한 뒤 `SYNC_URL`만 바꿈
+    - GitHub 계정을 바꾸면 주소가 바뀌므로 옛 주소에 안내 페이지를 남길 것
+
 ## 지켜야 할 것
 
 - 슬라이드 디자인은 사용자의 기존 "예수님을 따라가요" 틀을 따른 것. 사용자가 요청하지 않으면 배경·위치·폰트를 바꾸지 마세요.
@@ -58,4 +78,4 @@
 
 - 성경 봉독·월 말씀송: 두란노 앱에서 복사한 본문을 붙여넣으면 절 번호·소제목을 지우고 장절을 자동 인식
 - 성경 칸에도 텍스트 파일 끌어다 놓기
-- 여러 선생님이 입력 내용을 함께 쓰는 공유 방식
+- 여러 선생님이 PPT 탭 입력까지 함께 쓰는 공유 방식 (찬양 기록은 2026-12-19 공유 완료)
