@@ -1,0 +1,16 @@
+{
+  "name": "유치부 예배 PPT 만들기",
+  "short_name": "예배 PPT",
+  "description": "유치1부 주일예배 PPT·큐시트를 만들고, 찬양 가사를 선생님들과 함께 쌓아요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#67C5E9",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
