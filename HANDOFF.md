@@ -64,5 +64,5 @@ PWA로 간다면 GitHub 계정(이미 있음)으로 저장소를 만들고, `src
   - 다시 올릴 때는 `sh tools/deploy.sh`를 쓴다. VS Code 작업 "웹 앱 다시 올리기"로도 된다.
 - 공유: `apps-script/설치방법.md` 순서대로 시트를 만들고 Apps Script 웹 앱으로 배포한다.
   - 배포 뒤 나온 URL을 `src/index.html`의 `SYNC_URL`에 넣고 다시 올린다.
-  - **2026-12-19 기준 시트는 아직 만들지 않았다**(gws 업무 계정 토큰 만료).
+  - 2026-12-19 시트 생성·배포 완료(업무 계정 kim.hj.job@gmail.com). `SYNC_URL` 연결 완료.
 - 선생님들은 링크를 열고 찬양 기록 탭에서 교회 코드와 이름을 한 번 넣으면 된다.

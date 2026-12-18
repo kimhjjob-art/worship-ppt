@@ -1183,7 +1183,7 @@ $('steps').addEventListener('change',e=>{
 /* ---------- 찬양 기록 공유 (구글 시트 + Apps Script 웹 앱) ----------
    곡·주차마다 마지막으로 맞춘 내용의 지문(LIB.sh)을 기억해 두고, 달라진 것만 수정 시각(at)을 찍어 보내요.
    같은 곡을 두 사람이 고치면 at이 더 나중인 쪽이 남아요. 지운 곡·주차는 LIB.tomb으로 알려요. */
-const SYNC_URL='';/* Apps Script 웹 앱 주소(…/exec). 계정을 옮기면 이 한 줄만 바꿔요 */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbx7cDYH0HTEVTkJKBJucijUviZoG_IuAuhpWESX6n8f8evZsVWWk5gCY3HjlEUGMg1Ubw/exec';/* Apps Script 웹 앱 주소(…/exec). 계정을 옮기면 이 한 줄만 바꿔요 */
 const CKEY='worship-sync';
 let SY={};try{SY=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){}
 const saveSY=()=>{try{localStorage.setItem(CKEY,JSON.stringify(SY))}catch(e){}};
